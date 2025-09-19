@@ -1,0 +1,14 @@
+{% extends 'gestion_productos/base.html' %}
+
+{% block title %}Lista de  usuario{% endblock %}
+
+{% block content %}
+<h1>usuario Registrados</h1>
+<ul>
+    {% for  usuario in c usuario %}
+        <li>{{  usuario.nombre }} - {{  usuario.email }} - {{  usuario.telefono }}</li>
+    {% empty %}
+        <li>No hay usuario registrados.</li>
+    {% endfor %}
+</ul>
+{% endblock %}

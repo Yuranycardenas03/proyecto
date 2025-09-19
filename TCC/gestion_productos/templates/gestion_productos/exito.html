@@ -1,0 +1,10 @@
+{% extends 'gestion_productos/base.html' %}
+
+{% block title %}Registro exitoso{% endblock %}
+
+{% block content %}
+<h1>✅ Registro completado con éxito</h1>
+<p>Los datos fueron guardados correctamente.</p>
+<a href="{% url 'registrar_usuario' %}">Registrar otro usuario</a> |
+<a href="{% url 'registrar_producto' %}">Registrar otro producto</a>
+{% endblock %}
