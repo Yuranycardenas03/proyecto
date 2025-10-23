@@ -4,15 +4,15 @@
 
 {% block content %}
 <div class="container my-5">
-    <h1 class="text-center mb-4">🌟 Menú principal</h1>
-    <p class="text-center">Bienvenido al sistema de gestión. Selecciona una opción:</p>
+    <h1 class="text-center mb-4"> Menú principal</h1>
+    <p class="text-center"> Selecciona una opción:</p>
 
     <div class="row text-center mt-5">
         <!-- Usuarios -->
         <div class="col-md-3">
             <div class="card shadow p-3 mb-5 bg-body rounded">
                 <div class="card-body">
-                    <h5 class="card-title">👥 Usuarios</h5>
+                    <h5 class="card-title"> Usuarios</h5>
                     <p class="card-text">Administra los usuarios registrados en el sistema.</p>
                     <a href="{% url 'lista_usuarios' %}" class="btn btn-primary">Ver Usuarios</a>
                     <a href="{% url 'registrar_usuario' %}" class="btn btn-outline-primary">Registrar</a>
@@ -24,7 +24,7 @@
         <div class="col-md-3">
             <div class="card shadow p-3 mb-5 bg-body rounded">
                 <div class="card-body">
-                    <h5 class="card-title">📦 Productos</h5>
+                    <h5 class="card-title"> Productos</h5>
                     <p class="card-text">Consulta y agrega productos disponibles.</p>
                     <a href="{% url 'lista_productos' %}" class="btn btn-success">Ver Productos</a>
                     <a href="{% url 'registrar_producto' %}" class="btn btn-outline-success">Registrar</a>
@@ -36,7 +36,7 @@
         <div class="col-md-3">
             <div class="card shadow p-3 mb-5 bg-body rounded">
                 <div class="card-body">
-                    <h5 class="card-title">📝 Pedidos</h5>
+                    <h5 class="card-title"> Pedidos</h5>
                     <p class="card-text">Revisa los pedidos realizados y su estado.</p>
                     <a href="{% url 'lista_pedidos' %}" class="btn btn-info">Ver Pedidos</a>
                     <a href="{% url 'registrar_pedido' %}" class="btn btn-outline-info">Registrar</a>
@@ -48,7 +48,7 @@
         <div class="col-md-3">
             <div class="card shadow p-3 mb-5 bg-body rounded">
                 <div class="card-body">
-                    <h5 class="card-title">💳 Métodos de Pago</h5>
+                    <h5 class="card-title"> Métodos de Pago</h5>
                     <p class="card-text">Gestiona los métodos de pago de los clientes.</p>
                     <a href="{% url 'lista_metodos_pago' %}" class="btn btn-primary">Ver Métodos</a>
                     <a href="{% url 'registrar_metodo_pago' %}" class="btn btn-outline-success">Registrar</a>

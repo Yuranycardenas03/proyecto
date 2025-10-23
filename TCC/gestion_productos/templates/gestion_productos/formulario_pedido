@@ -1,0 +1,146 @@
+{% extends 'gestion_productos/base.html' %}
+{% block title %}Registrar Pedido{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+  <h2>Registrar Pedido</h2>
+
+  <form method="post">
+    {% csrf_token %}
+
+    <!-- Form principal: usuario -->
+    <div class="mb-3">
+      {{ form.usuario.label_tag }}
+      {{ form.usuario }}
+    </div>
+
+    <!-- Formset management -->
+    {{ formset.management_form }}
+
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Producto</th>
+          <th style="width:120px">Cantidad</th>
+          <th style="width:120px">Subtotal</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="formset-body">
+        {% for form in formset %}
+          <tr class="form-row">
+            <td>
+              {{ form.producto }}
+            </td>
+            <td>
+              {{ form.cantidad }}
+            </td>
+            <td>
+              <span class="subtotal">0.00</span>
+            </td>
+            <td>
+              <!-- botón para eliminar cuando el formset lo soporte -->
+              {% if form.initial and form.initial.pk %}
+                {{ form.DELETE }}
+              {% else %}
+                <button type="button" class="btn btn-sm btn-danger remove-row">Eliminar</button>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <div class="text-end mb-3">
+      <strong>Total: $<span id="total">0.00</span></strong>
+    </div>
+
+    <div>
+      <button type="submit" class="btn btn-primary">Guardar Pedido</button>
+      <a href="{% url 'dashboard' %}" class="btn btn-secondary">Volver</a>
+      <button type="button" id="add-row" class="btn btn-link">+ Añadir producto</button>
+    </div>
+  </form>
+</div>
+
+<script>
+// mapa de precios (id -> precio)
+const precios = {
+  {% for p in productos %}
+    "{{ p.id }}": parseFloat("{{ p.precio }}"){% if not forloop.last %},{% endif %}
+  {% endfor %}
+};
+
+const prefix = "{{ prefix }}"; // 'items'
+const totalFormsInput = document.querySelector('#id_' + prefix + '-TOTAL_FORMS');
+
+// function para actualizar subtotal de una fila
+function actualizarFila(row){
+  const select = row.querySelector('select');
+  const cantidadInput = row.querySelector('input[type="number"]');
+  const subtotalSpan = row.querySelector('.subtotal');
+
+  const prodId = select.value;
+  const precio = precios[prodId] || 0;
+  const cantidad = parseInt(cantidadInput.value) || 0;
+  subtotalSpan.textContent = (precio * cantidad).toFixed(2);
+  actualizarTotal();
+}
+
+// suma todos los subtotales en pantalla
+function actualizarTotal(){
+  let total = 0;
+  document.querySelectorAll('.subtotal').forEach(s => {
+    total += parseFloat(s.textContent) || 0;
+  });
+  document.getElementById('total').textContent = total.toFixed(2);
+}
+
+// enlazar eventos a las filas actuales
+function bindRow(row){
+  const select = row.querySelector('select');
+  const cantidadInput = row.querySelector('input[type="number"]');
+  const removeBtn = row.querySelector('.remove-row');
+
+  select.addEventListener('change', () => actualizarFila(row));
+  cantidadInput.addEventListener('input', () => actualizarFila(row));
+  if(removeBtn){
+    removeBtn.addEventListener('click', () => {
+      row.remove();
+      // reducir TOTAL_FORMS en 1
+      totalFormsInput.value = String(parseInt(totalFormsInput.value) - 1);
+      actualizarTotal();
+    });
+  }
+}
+
+// inicializa filas
+document.querySelectorAll('.form-row').forEach(bindRow);
+window.addEventListener('load', actualizarTotal);
+
+// añadir nueva fila (clonando la primera)
+document.getElementById('add-row').addEventListener('click', () => {
+  const formCount = parseInt(totalFormsInput.value);
+  const firstRow = document.querySelector('.form-row');
+  const newRow = firstRow.cloneNode(true);
+
+  // actualiza todos los name/id del clon (items-0 -> items-N)
+  newRow.querySelectorAll('*').forEach(node => {
+    if (node.name) node.name = node.name.replace(/-\d+-/, '-' + formCount + '-');
+    if (node.id) node.id = node.id.replace(/-\d+-/, '-' + formCount + '-');
+    // limpia valores
+    if (node.tagName === 'INPUT') {
+      if (node.type === 'number') node.value = '1';
+      else if (node.type !== 'hidden') node.value = '';
+    }
+    if (node.tagName === 'SELECT') {
+      node.selectedIndex = 0;
+    }
+  });
+
+  document.getElementById('formset-body').appendChild(newRow);
+  totalFormsInput.value = String(formCount + 1);
+  bindRow(newRow);
+});
+</script>
+{% endblock %}
